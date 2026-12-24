@@ -264,6 +264,9 @@ main { max-width: 1160px; padding-left: 296px; }
 .folder-toggle { display: flex; align-items: center; justify-content: center; width: 20px; min-width: 20px; flex-shrink: 0; }
 #library-tree .fs-name { white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.5; }
 #library-tree .fs-count:empty { display: none; }
+.library-row[data-kind="folder"] :is(.fs-name, .fs-count) {
+  color: hsl(calc(42 + var(--depth) * 137.5) 78% 79%);
+}
 .library-row.active, .library-row:hover { background: var(--bg3); }
 .library-select { display: flex; align-items: center; flex: 1; min-width: 0; padding: 4px; background: transparent; border: 0; color: var(--text); text-align: left; min-height: 28px; }
 .folder-toggle, .library-more, .library-drag-handle { background: transparent; border: 0; color: var(--accent); min-height: 28px; }
