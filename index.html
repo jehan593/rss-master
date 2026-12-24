@@ -7,7 +7,7 @@
 <title>rss-master</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous"></script>
 <meta name="theme-color" content="#2e3440">
-<link rel="stylesheet" href="style.css?v=20261125b">
+<link rel="stylesheet" href="style.css?v=20261225a">
 </head>
 <body>
 
@@ -46,7 +46,7 @@
       <button type="button" class="search-clear" id="library-search-clear" aria-label="Clear library search" title="Clear search" onclick="clearLibrarySearch()" hidden>×</button>
     </div>
     <div id="library-tree"></div>
-    <div class="sidebar-footer"><button class="btn" onclick="showLibrarySection('settings')">⚙ Settings</button></div>
+    <div class="sidebar-footer"><button class="btn" aria-haspopup="dialog" onclick="openModal('settings-backdrop')">⚙ Settings</button></div>
   </aside>
   <button id="sidebar-shade" aria-label="Close sidebar" onclick="closeFeedSidebar()"></button>
   <div class="section active" id="section-articles">
@@ -71,9 +71,13 @@
     <div id="articles-list"></div>
   </div>
 
-  <div class="section" id="section-settings">
+</main>
+
+<div id="settings-backdrop" onclick="if(event.target===this)closeModal(this.id)">
+  <div class="modal" id="section-settings" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabindex="-1">
     <div class="manage-header">
-      <h2>Settings</h2>
+      <h2 id="settings-title">Settings</h2>
+      <button class="btn icon-btn" aria-label="Close settings" onclick="closeModal('settings-backdrop')">×</button>
     </div>
 
     <div class="settings-card">
@@ -104,7 +108,7 @@
       <p>Read status is kept while an article remains in its source feed. History may be removed after more than 90 days of confirmed absence.</p>
     </div>
   </div>
-</main>
+</div>
 
 <div id="auth-modal-backdrop" onclick="closeAuthModal(event)">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="auth-title" tabindex="-1">
@@ -184,6 +188,6 @@
 </div>
 
 <script src="library.js?v=20261124a"></script>
-<script src="app.js?v=20261126a"></script>
+<script src="app.js?v=20261225a"></script>
 </body>
 </html>

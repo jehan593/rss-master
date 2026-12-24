@@ -796,6 +796,7 @@ function updateAccountUI() {
 }
 
 function openAuthModal() {
+  closeModal('settings-backdrop');
   document.getElementById('auth-error').textContent = '';
   updateAuthModalState();
   openModal('auth-modal-backdrop');
@@ -976,8 +977,31 @@ function closeModal(id) {
   else focusLibraryNavigation();
 }
 
-// On mobile, tapping the empty sidebar background (not a row or control) closes it.
 const sidebarEl = document.getElementById('navigation-sidebar');
+let sidebarSwipe = null;
+sidebarEl?.addEventListener('touchstart', e => {
+  sidebarSwipe = null;
+  if (e.touches.length !== 1 || !document.body.classList.contains('sidebar-open') ||
+      !window.matchMedia('(max-width: 800px)').matches ||
+      e.target.closest('input, .library-drag-handle')) return;
+  const { clientX, clientY } = e.touches[0];
+  sidebarSwipe = { x: clientX, y: clientY };
+}, { passive: true });
+sidebarEl?.addEventListener('touchcancel', () => { sidebarSwipe = null; });
+sidebarEl?.addEventListener('touchend', e => {
+  if (!sidebarSwipe) return;
+  const { clientX, clientY } = e.changedTouches[0];
+  const left = sidebarSwipe.x - clientX;
+  const vertical = Math.abs(sidebarSwipe.y - clientY);
+  sidebarSwipe = null;
+  if (left >= 56 && left > vertical * 1.5) {
+    if (e.cancelable) e.preventDefault();
+    closeLibraryMenu();
+    closeFeedSidebar();
+  }
+});
+
+// Tapping empty space in the mobile sidebar also closes it.
 sidebarEl?.addEventListener('click', e => {
   if (!window.matchMedia('(max-width: 800px)').matches) return;
   if (e.target !== sidebarEl && e.target !== document.getElementById('library-tree')) return;
@@ -985,7 +1009,7 @@ sidebarEl?.addEventListener('click', e => {
 });
 
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { closeModal('add-feed-modal-backdrop'); closeModal('library-modal-backdrop'); closeLibraryMenu(); closeConfirmModal(); closeFeedPicker(); closeAuthModal(); closeFeedSidebar(); }
+  if (e.key === 'Escape') { closeModal('settings-backdrop'); closeModal('add-feed-modal-backdrop'); closeModal('library-modal-backdrop'); closeLibraryMenu(); closeConfirmModal(); closeFeedPicker(); closeAuthModal(); closeFeedSidebar(); }
   if (e.key !== 'Tab') return;
   const popup = document.querySelector('.open > [role="dialog"]') || (document.body.classList.contains('sidebar-open') && window.matchMedia('(max-width: 800px)').matches ? document.getElementById('navigation-sidebar') : null);
   if (!popup) return;

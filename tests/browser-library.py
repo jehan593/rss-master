@@ -97,7 +97,11 @@ try:
                 cdp.send('Input.dispatchTouchEvent', {'type':'touchEnd','touchPoints':[]})
                 page.wait_for_function('window.__rpc.length === 2')
                 assert page.evaluate('window.__rpc[1].args.destination') == 'folder-b'
-                page.locator('#navigation-sidebar').get_by_role('button', name='Settings').click()
+                cdp.send('Input.dispatchTouchEvent', {'type':'touchStart','touchPoints':[{'x':210,'y':180}]})
+                cdp.send('Input.dispatchTouchEvent', {'type':'touchMove','touchPoints':[{'x':70,'y':175}]})
+                cdp.send('Input.dispatchTouchEvent', {'type':'touchEnd','touchPoints':[]})
+                page.locator('#navigation-sidebar').wait_for(state='hidden')
+                assert page.locator('#mobile-library-btn').get_attribute('aria-expanded') == 'false'
                 page.locator('#mobile-library-btn').click()
                 assert page.locator('#navigation-sidebar').is_visible()
             else:
@@ -134,6 +138,10 @@ try:
                 page.locator('#mobile-library-btn').click()
             page.locator('#navigation-sidebar').get_by_role('button', name='Settings').click()
             assert page.locator('#section-settings').get_by_role('button', name='Import OPML').is_visible()
+            assert page.get_by_role('dialog', name='Settings').is_visible()
+            assert page.locator('#section-articles').is_visible()
+            page.keyboard.press('Escape')
+            assert page.locator('#section-settings').is_hidden()
             assert page.locator('#navigation-sidebar').get_by_role('button', name='Import / export').count() == 0
             if mobile:
                 page.locator('#mobile-library-btn').click()
