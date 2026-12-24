@@ -264,15 +264,22 @@ main { max-width: 1160px; padding-left: 296px; }
 .folder-toggle { display: flex; align-items: center; justify-content: center; width: 20px; min-width: 20px; flex-shrink: 0; }
 #library-tree .fs-name { white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.5; }
 #library-tree .fs-count:empty { display: none; }
-.library-row.active, .library-row:hover { background: var(--bg3); }
+.library-row:hover { background: var(--bg3); }
 #library-tree > .feed-sidebar-item,
 .library-row[data-kind="folder"] { background: #81a1c11a; border-radius: 6px; }
 #library-tree > .feed-sidebar-item,
 .library-row[data-kind="folder"] :is(.library-item-icon, .fs-name, .fs-count) { color: #c1e1ff; }
 #library-tree > .feed-sidebar-item:is(:hover, :focus-visible),
 .library-row[data-kind="folder"]:hover { background: #81a1c129; }
-#library-tree > .feed-sidebar-item.active,
-.library-row[data-kind="folder"]:is(.active, .drop-target) { background: #81a1c138; }
+.library-row[data-kind="folder"].drop-target { background: #81a1c138; }
+#library-tree :is(.feed-sidebar-item, .library-row).active {
+  background: #365f89;
+  box-shadow: inset 3px 0 #9ed6ff;
+}
+#library-tree .active :is(.fs-name, .fs-count) {
+  color: #fff;
+  font-weight: 700;
+}
 .library-select { display: flex; align-items: center; flex: 1; min-width: 0; padding: 4px; background: transparent; border: 0; color: var(--text); text-align: left; min-height: 28px; }
 .folder-toggle, .library-more, .library-drag-handle { background: transparent; border: 0; color: var(--accent); min-height: 28px; }
 .folder-toggle { min-height: 20px; height: 20px; border: 1px solid var(--accent); border-radius: 5px; background: #81a1c126; color: var(--text); font-size: 14px; line-height: 1; }
