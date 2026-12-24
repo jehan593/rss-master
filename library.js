@@ -78,8 +78,8 @@ function renderLibrary() {
   const clearBtn = document.getElementById('library-search-clear');
   if (clearBtn) clearBtn.hidden = !query;
   const count = ids => articles.filter(a => (!ids || ids.includes(a.feed_id)) && !readIds.has(a.id)).length;
-  const label = activeFilter.startsWith('folder:') ? folders.find(f => 'folder:' + f.id === activeFilter)?.name : activeFilter === 'all' ? 'All feeds' : feedTitle(activeFilter);
-  document.getElementById('current-feed-label').textContent = label || 'All feeds';
+  const label = activeFilter.startsWith('folder:') ? folders.find(f => 'folder:' + f.id === activeFilter)?.name : activeFilter === 'all' ? 'All Feeds' : feedTitle(activeFilter);
+  document.getElementById('current-feed-label').textContent = label || 'All Feeds';
   const matches = item => (item.kind === 'feed' ? feedTitle(item.id) : item.name).toLowerCase().includes(query) ||
     (item.kind === 'folder' && libraryChildren(item.id).some(matches));
   const branch = (parent, depth = 0) => libraryChildren(parent).filter(item => !query || matches(item)).map(item => {
@@ -94,8 +94,18 @@ function renderLibrary() {
       <button class="library-drag-handle" aria-label="Drag ${escAttr(title)}" title="Drag to move">⠿</button><button class="library-more" aria-label="Options for ${escAttr(title)}" onclick="openLibraryMenu(event,'${item.kind}','${item.id}')">⋮</button></div>` +
       (folder && (!collapsedFolders.has(item.id) || query) ? `<div class="library-children" data-parent="${item.id}">${branch(item.id, depth + 1)}</div>` : '');
   }).join('');
-  tree.innerHTML = `<button class="feed-sidebar-item ${activeFilter === 'all' ? 'active' : ''}" aria-pressed="${activeFilter === 'all'}" onclick="setFilter('all')"><span class="fs-name">All feeds</span> <span class="fs-count">${count(null)}</span></button><div class="library-root-drop" data-root="true">Feeds <span class="root-drop-hint">Move here for no folder</span></div>` + branch(null) + (!feeds.length && !folders.length ? '<p class="library-hint">Add a feed or create a folder above.</p>' : '');
-  tree.querySelectorAll('.library-row').forEach(row => {
+  const totalUnread = count(null);
+  const expanded = !collapsedFolders.has('all') || !!query;
+  tree.innerHTML = `<div class="library-row library-root-drop ${activeFilter === 'all' ? 'active' : ''}" data-root="true">
+      <button class="folder-toggle" aria-label="${expanded ? 'Collapse' : 'Expand'} All Feeds" aria-expanded="${expanded}" onclick="toggleLibraryFolder('all')">${expanded ? '▾' : '▸'}</button>
+      <button class="library-select" aria-pressed="${activeFilter === 'all'}" onclick="setFilter('all')">
+        <span class="library-item-icon" aria-hidden="true">${libraryIcon('all')}</span>
+        <span class="fs-name">All Feeds</span><span class="fs-count">${totalUnread || ''}</span>
+        <span class="root-drop-hint">Move here for no folder</span>
+      </button>
+    </div>` + (expanded ? `<div class="library-children">${branch(null, 1)}</div>` : '') +
+    (!feeds.length && !folders.length ? '<p class="library-hint">Add a feed or create a folder above.</p>' : '');
+  tree.querySelectorAll('.library-row[data-id]').forEach(row => {
     row.oncontextmenu = e => openLibraryMenu(e, row.dataset.kind, row.dataset.id);
     row.ondragstart = e => { libraryDrag = { kind: row.dataset.kind, id: row.dataset.id }; e.dataTransfer.setData('text/plain', row.dataset.id); e.dataTransfer.effectAllowed = 'move'; };
     const handle = row.querySelector('.library-drag-handle');
@@ -130,7 +140,11 @@ function clearLibrarySearch() {
   input.focus();
 }
 function libraryIcon(kind) {
-  const path = kind === 'folder' ? '<path d="M3 7V5h6l2 2h10v12H3z"/>' : '<circle cx="5" cy="19" r="1"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/>';
+  const path = {
+    all: '<path d="M12 2 2 7l10 5 10-5zM2 12l10 5 10-5M2 17l10 5 10-5"/>',
+    folder: '<path d="M3 7V5h6l2 2h10v12H3z"/>',
+    feed: '<circle cx="5" cy="19" r="1"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/>'
+  }[kind];
   return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
 }
 function closeLibraryMenu() { document.getElementById('library-menu').hidden = true; }

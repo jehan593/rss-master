@@ -111,19 +111,8 @@ main { max-width: var(--max-w); margin: 0 auto; padding: 16px; }
 .search-clear[hidden] { display: none; }
 .search-highlight { background: #ffe066; color: #2e3440; padding: 0 1px; border-radius: 2px; font-weight: 700; }
 #feed-sidebar-list { max-height: min(360px, 50vh); overflow-y: auto; overscroll-behavior-y: contain; }
-.feed-sidebar-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 12px; margin-bottom: 4px; border: 0; background: transparent; color: var(--text2); text-align: left; }
-.feed-sidebar-item:hover, .feed-sidebar-item:focus-visible { background: var(--bg3); }
-.feed-sidebar-item.active { background: var(--bg3); }
-.feed-sidebar-item.active { color: var(--accent); }
 .fs-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fs-count { min-width: 24px; padding: 0 4px; font-size: 11px; text-align: center; }
-/* Align the All feeds count with row counts: rows pad 28px for the hover ⋮ zone
-   (desktop) and, on mobile, 32px drag-handle + 32px ⋮ on top of that; plus the
-   4px internal right padding of .fs-count that both sides share. */
-.feed-sidebar-item .fs-count { padding-right: 68px; }
-.feed-sidebar-item.has-unread .fs-name { color: var(--text); font-weight: 900; }
-.feed-sidebar-item.has-unread .fs-count { color: var(--accent); font-size: 12px; font-weight: 900; }
-.feed-sidebar-item.has-unread .feed-color-dot { width: 9px; height: 9px; }
 .feed-color-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
 
 :root { --warn: #ebcb8b; }
@@ -257,7 +246,6 @@ main { max-width: 1160px; padding-left: 296px; }
 #navigation-sidebar .icon-btn { width: 32px; min-height: 32px; padding: 6px; }
 #navigation-sidebar .feed-search-wrap { margin-bottom: 6px; }
 #navigation-sidebar .feed-sidebar-search { padding: 6px 34px 6px 8px; min-height: 32px; }
-#navigation-sidebar .feed-sidebar-item { min-height: 30px; padding: 5px 8px; margin-bottom: 2px; }
 #library-tree { overflow: auto; flex: 1; min-height: 0; overscroll-behavior: contain; }
 .library-row { display: flex; align-items: center; min-height: 28px; padding-left: 4px; border-radius: 6px; }
 .library-children { margin-left: 18px; padding-left: 3px; border-left: 1px solid var(--border); }
@@ -265,10 +253,10 @@ main { max-width: 1160px; padding-left: 296px; }
 #library-tree .fs-name { white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.5; }
 #library-tree .fs-count:empty { display: none; }
 .library-row[data-kind="feed"] .fs-name:has(~ .fs-count:empty) { color: #8590a2; }
-.library-row[data-kind="folder"]:has(.fs-count:empty) { --read-folder: #70869e; }
+.library-row:is([data-kind="folder"], [data-root]):has(.fs-count:empty) { --read-folder: #70869e; }
 .library-row.active, .library-row:hover { background: var(--bg3); }
-#library-tree > .feed-sidebar-item,
-.library-row[data-kind="folder"] .library-select { color: var(--read-folder, var(--accent)); }
+.library-row:is([data-kind="folder"], [data-root]) .library-select { color: var(--read-folder, #96bddf); }
+.library-row:is([data-kind="folder"], [data-root]) .library-item-icon { color: inherit; }
 .library-select { display: flex; align-items: center; flex: 1; min-width: 0; padding: 4px; background: transparent; border: 0; color: var(--text); text-align: left; min-height: 28px; }
 .folder-toggle, .library-more, .library-drag-handle { background: transparent; border: 0; color: var(--accent); min-height: 28px; }
 .folder-toggle { min-height: 20px; height: 20px; border: 1px solid var(--accent); border-radius: 5px; background: #81a1c126; color: var(--text); font-size: 14px; line-height: 1; }
@@ -280,7 +268,7 @@ main { max-width: 1160px; padding-left: 296px; }
 }
 .library-more, .library-drag-handle { min-width: 28px; flex-shrink: 0; }
 .library-drag-handle { touch-action: none; cursor: grab; }
-.library-root-drop, .library-hint { padding: 6px; font-size: 10px; color: var(--text2); }
+.library-hint { padding: 6px; font-size: 10px; color: var(--text2); }
 .drop-target { outline: 2px solid var(--accent); outline-offset: -2px; background: var(--bg3); }
 .dragging { opacity: .5; }
 .sidebar-footer { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 6px; border-top: 1px solid var(--border); }
@@ -295,9 +283,10 @@ select { width: 100%; min-height: 44px; padding: 8px; color: var(--text); backgr
 #library-error { color: var(--bad); }
 .library-item-icon { width: 13px; height: 13px; flex-shrink: 0; margin: 0 4px; color: var(--accent); }
 .library-item-icon svg { width: 100%; height: 100%; }
-.library-root-drop { display: flex; justify-content: space-between; text-transform: uppercase; letter-spacing: .08em; }
+.library-root-drop .library-select { border-radius: inherit; }
 .root-drop-hint { display: none; text-transform: none; letter-spacing: normal; }
 .library-root-drop.drop-target .root-drop-hint { display: inline; }
+.library-root-drop.drop-target :is(.fs-count, .fs-name) { display: none; }
 .library-row { position: relative; }
 .drop-before::before, .drop-after::after { content: ''; position: absolute; left: 0; right: 0; height: 2px; background: var(--accent); pointer-events: none; animation: content-in 120ms ease-out both; }
 .drop-before::before { top: 0; }
@@ -311,7 +300,6 @@ select { width: 100%; min-height: 44px; padding: 8px; color: var(--text); backgr
   .library-select { padding-right: 28px; }
   .library-more { position: absolute; right: 0; opacity: 0; }
   .library-row:hover .library-more, .library-row:focus-within .library-more { opacity: 1; }
-  .feed-sidebar-item .fs-count { padding-right: 28px; }
 }
 @media (max-width: 800px) {
   .logo { gap: 4px; }
@@ -328,7 +316,9 @@ select { width: 100%; min-height: 44px; padding: 8px; color: var(--text); backgr
   .mobile-sidebar-close { display: inline-flex; }
   .library-more, .library-drag-handle { min-width: 32px; }
   .library-row, .library-select, .library-more, .library-drag-handle { min-height: 36px; }
-  .library-children { margin-left: 28px; }
+  .library-root-drop .library-select { padding-right: 68px; }
+  .library-children { margin-left: 12px; }
+  .library-row[data-kind="feed"] { padding-left: 20px; }
   .folder-toggle { width: 28px; min-width: 28px; }
   .folder-toggle { height: 28px; min-height: 28px; }
   select { font-size: 16px; }
