@@ -54,7 +54,7 @@ try:
             assert feed_label['x'] > child_label['x']
             row = page.locator('[data-id="folder-a"]')
             assert row.bounding_box()['height'] <= (36 if mobile else 28)
-            assert row.locator('.folder-toggle').evaluate("el=>getComputedStyle(el).borderTopWidth") == '0px'
+            assert row.locator('.folder-toggle').evaluate("el=>getComputedStyle(el).borderTopStyle") == 'solid'
             assert page.locator('.tabs-wrap').count() == 0
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
             page.locator('[data-id="folder-a"] .library-select').click()
