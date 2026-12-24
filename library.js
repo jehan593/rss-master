@@ -68,6 +68,21 @@ async function loadFolders() {
   folders = data || [];
   if (activeFilter.startsWith('folder:') && !folders.some(f => 'folder:' + f.id === activeFilter)) activeFilter = 'all';
 }
+// The last 24px of a desktop row include the 9px gutter to the article pane.
+function drawLibraryJoin(path, progress) {
+  const reach = Math.min(1, progress / 0.4);
+  const open = Math.max(0, (progress - 0.4) / 0.6);
+  // Cover the last half pixel of the sidebar divider as the join opens.
+  const x = 14.5 + 9 * reach + 0.5 * open;
+  // A positive radius closes the tab. A negative one flares into the pane.
+  const radius = 6 * (1 - reach) - 8 * open;
+  const edge = x - Math.abs(radius);
+  const tip = 0.5 + radius;
+  const gap = (14 - tip) * Math.min(1, open * 2);
+  path.setAttribute('d', `M${x} ${14-gap} V${tip} Q${x} .5 ${edge} .5 H-2 V27.5
+    H${edge} Q${x} 27.5 ${x} ${28-tip} V${14+gap}`);
+}
+
 function renderLibrary() {
   loadFolderExpansionState();
   updateSyncStatus();
@@ -95,7 +110,39 @@ function renderLibrary() {
       (folder && (!collapsedFolders.has(item.id) || query) ? `<div class="library-children" data-parent="${item.id}">${branch(item.id, depth + 1)}</div>` : '');
   }).join('');
   tree.innerHTML = `<button class="feed-sidebar-item ${activeFilter === 'all' ? 'active' : ''}" aria-pressed="${activeFilter === 'all'}" onclick="setFilter('all')"><span class="fs-name">All feeds</span> <span class="fs-count">${count(null)}</span></button><div class="library-root-drop" data-root="true">Feeds <span class="root-drop-hint">Move here for no folder</span></div>` + branch(null) + (!feeds.length && !folders.length ? '<p class="library-hint">Add a feed or create a folder above.</p>' : '');
+  // Rendering replaces the rows, so recreate the outgoing highlight as well.
+  const previous = tree.dataset.filter;
+  tree.dataset.filter = activeFilter;
+  const changed = previous && previous !== activeFilter;
+  function highlight(row, filter) {
+    const selected = filter === activeFilter;
+    if (!selected && filter !== previous) return;
+    const layer = document.createElement('span');
+    layer.className = 'library-highlight';
+    layer.setAttribute('aria-hidden', 'true');
+    layer.innerHTML = '<svg width="24" height="44" viewBox="0 -8 24 44"><path/></svg>';
+    const path = layer.firstChild.firstChild;
+    const animate = changed && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!selected && !animate) return;
+    row.prepend(layer);
+    const start = performance.now();
+    function frame(now) {
+      if (!layer.isConnected) return;
+      const t = animate ? Math.min(1, Math.max(0, now - start) / 160) : 1;
+      // Close the old join before the new one opens, even on adjacent rows.
+      const p = selected ? t : Math.max(0, 1 - t / 0.75);
+      drawLibraryJoin(path, p * p * (3 - 2 * p));
+      const hidden = (1 - Math.min(1, p / 0.3)) ** 2;
+      layer.style.clipPath = `inset(-8px -24px -8px calc(${100 * hidden}% + ${24 * hidden}px))`;
+      if (t < 1) requestAnimationFrame(frame);
+      else if (!selected) layer.remove();
+      else layer.style.clipPath = '';
+    }
+    frame(start);
+  }
+  highlight(tree.querySelector('.feed-sidebar-item'), 'all');
   tree.querySelectorAll('.library-row').forEach(row => {
+    highlight(row, row.dataset.kind === 'folder' ? 'folder:' + row.dataset.id : row.dataset.id);
     row.oncontextmenu = e => openLibraryMenu(e, row.dataset.kind, row.dataset.id);
     row.ondragstart = e => { libraryDrag = { kind: row.dataset.kind, id: row.dataset.id }; e.dataTransfer.setData('text/plain', row.dataset.id); e.dataTransfer.effectAllowed = 'move'; };
     const handle = row.querySelector('.library-drag-handle');
