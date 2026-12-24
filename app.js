@@ -979,27 +979,33 @@ function closeModal(id) {
 
 const sidebarEl = document.getElementById('navigation-sidebar');
 let sidebarSwipe = null;
-sidebarEl?.addEventListener('touchstart', e => {
+document.addEventListener('touchstart', e => {
   sidebarSwipe = null;
-  if (e.touches.length !== 1 || !document.body.classList.contains('sidebar-open') ||
-      !window.matchMedia('(max-width: 800px)').matches ||
-      e.target.closest('input, .library-drag-handle')) return;
+  if (e.touches.length !== 1 || !window.matchMedia('(max-width: 800px)').matches ||
+      e.target.closest('input, textarea, select, .library-drag-handle') ||
+      document.querySelector('.open > [role="dialog"]')) return;
+  const open = document.body.classList.contains('sidebar-open');
+  if (open && !sidebarEl.contains(e.target)) return;
+  if (!open && e.target !== document.body && !e.target.closest('main, header')) return;
   const { clientX, clientY } = e.touches[0];
-  sidebarSwipe = { x: clientX, y: clientY };
+  sidebarSwipe = { x: clientX, y: clientY, open };
 }, { passive: true });
-sidebarEl?.addEventListener('touchcancel', () => { sidebarSwipe = null; });
-sidebarEl?.addEventListener('touchend', e => {
+document.addEventListener('touchcancel', () => { sidebarSwipe = null; });
+document.addEventListener('touchend', e => {
   if (!sidebarSwipe) return;
-  const { clientX, clientY } = e.changedTouches[0];
-  const left = sidebarSwipe.x - clientX;
-  const vertical = Math.abs(sidebarSwipe.y - clientY);
+  const { x, y, open } = sidebarSwipe;
   sidebarSwipe = null;
-  if (left >= 56 && left > vertical * 1.5) {
-    if (e.cancelable) e.preventDefault();
+  const { clientX, clientY } = e.changedTouches[0];
+  const distance = open ? x - clientX : clientX - x;
+  if (distance < 56 || distance <= Math.abs(y - clientY) * 1.5 ||
+      open !== document.body.classList.contains('sidebar-open') ||
+      document.querySelector('.open > [role="dialog"]')) return;
+  if (e.cancelable) e.preventDefault();
+  if (open) {
     closeLibraryMenu();
     closeFeedSidebar();
-  }
-});
+  } else openFeedSidebar();
+}, { passive: false });
 
 // Tapping empty space in the mobile sidebar also closes it.
 sidebarEl?.addEventListener('click', e => {

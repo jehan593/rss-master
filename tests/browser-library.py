@@ -102,8 +102,11 @@ try:
                 cdp.send('Input.dispatchTouchEvent', {'type':'touchEnd','touchPoints':[]})
                 page.locator('#navigation-sidebar').wait_for(state='hidden')
                 assert page.locator('#mobile-library-btn').get_attribute('aria-expanded') == 'false'
-                page.locator('#mobile-library-btn').click()
-                assert page.locator('#navigation-sidebar').is_visible()
+                cdp.send('Input.dispatchTouchEvent', {'type':'touchStart','touchPoints':[{'x':60,'y':180}]})
+                cdp.send('Input.dispatchTouchEvent', {'type':'touchMove','touchPoints':[{'x':210,'y':185}]})
+                cdp.send('Input.dispatchTouchEvent', {'type':'touchEnd','touchPoints':[]})
+                page.locator('#navigation-sidebar').wait_for(state='visible')
+                assert page.locator('#mobile-library-btn').get_attribute('aria-expanded') == 'true'
             else:
                 page.locator('[data-id="feed-b"]').drag_to(page.locator('[data-id="folder-b"]'))
                 page.wait_for_function('window.__rpc.length === 2')
@@ -141,7 +144,7 @@ try:
             assert page.get_by_role('dialog', name='Settings').is_visible()
             assert page.locator('#section-articles').is_visible()
             page.keyboard.press('Escape')
-            assert page.locator('#section-settings').is_hidden()
+            page.locator('#section-settings').wait_for(state='hidden')
             assert page.locator('#navigation-sidebar').get_by_role('button', name='Import / export').count() == 0
             if mobile:
                 page.locator('#mobile-library-btn').click()
