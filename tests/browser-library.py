@@ -40,6 +40,10 @@ try:
             assert page.locator('#feed-switcher-btn').count() == 0
             assert page.locator('#library-tree .feed-color-dot').count() == 0
             assert page.locator('#library-tree .library-toggle-space').count() == 0
+            assert page.locator('.library-root-drop .fs-count').count() == 0
+            assert page.locator('[data-kind="folder"] .fs-count').count() == 0
+            assert page.locator('[data-id="feed-a"] .fs-count').inner_text() == '1'
+            assert page.locator('[data-id="folder-a"] .library-select').evaluate("el=>getComputedStyle(el).color") != 'rgb(112, 134, 158)'
             assert page.locator('[data-id="feed-a"] .library-item-icon').evaluate("el=>el.style.color.length > 0")
             if mobile:
                 assert page.evaluate('document.activeElement.id') == 'sidebar-close-btn'
@@ -188,6 +192,11 @@ try:
             page.evaluate(fixture)
             assert page.locator('[data-id="folder-a"] .folder-toggle').get_attribute('aria-expanded') == 'true'
             assert page.locator('[data-id="folder-b"]').count() == 1
+            page.evaluate("readIds.add('article-a'); renderFeedSidebar();")
+            assert page.locator('.library-root-drop .fs-count').count() == 0
+            assert page.locator('[data-kind="folder"] .fs-count').count() == 0
+            assert page.locator('.library-root-drop .library-select').evaluate("el=>getComputedStyle(el).color") == 'rgb(112, 134, 158)'
+            assert page.locator('[data-id="folder-a"] .library-select').evaluate("el=>getComputedStyle(el).color") == 'rgb(112, 134, 158)'
             assert not errors, errors
             print(f'PASS library UI at {width}px (mobile={mobile})')
             context.close()

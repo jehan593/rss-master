@@ -281,7 +281,7 @@ main { max-width: 1160px; padding-left: 296px; }
 #library-tree .fs-name { white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.5; }
 #library-tree .fs-count:empty { display: none; }
 .library-row[data-kind="feed"] .fs-name:has(~ .fs-count:empty) { color: #8590a2; }
-.library-row:is([data-kind="folder"], [data-root]):has(.fs-count:empty) { --read-folder: #70869e; }
+.library-row:is([data-kind="folder"], [data-root]).all-read { --read-folder: #70869e; }
 .library-row.active, .library-row:hover { background: var(--bg3); }
 .library-row:is([data-kind="folder"], [data-root]) .library-select { color: var(--read-folder, #96bddf); }
 .library-row:is([data-kind="folder"], [data-root]) .library-item-icon { color: inherit; }
@@ -336,7 +336,7 @@ select { width: 100%; min-height: 44px; padding: 8px; color: var(--text); backgr
 .library-root-drop .library-select { border-radius: inherit; }
 .root-drop-hint { display: none; text-transform: none; letter-spacing: normal; }
 .library-root-drop.drop-target .root-drop-hint { display: inline; }
-.library-root-drop.drop-target :is(.fs-count, .fs-name) { display: none; }
+.library-root-drop.drop-target .fs-name { display: none; }
 .library-row { position: relative; }
 .drop-before::before, .drop-after::after { content: ''; position: absolute; left: 0; right: 0; height: 2px; background: var(--accent); pointer-events: none; animation: content-in 120ms ease-out both; }
 .drop-before::before { top: 0; }

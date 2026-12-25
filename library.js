@@ -110,19 +110,19 @@ function renderLibrary() {
     const title = folder ? item.name : feedTitle(item.id);
     const unread = count(folder ? libraryFeedIds(item.id) : [item.id]);
     const failing = !folder && (item.active === false || item.error_count > 0);
-    return `<div class="library-row ${activeFilter === filter ? 'active' : ''}" data-kind="${item.kind}" data-id="${item.id}" draggable="true" style="--depth:${depth}">
+    return `<div class="library-row ${activeFilter === filter ? 'active' : ''}${folder && !unread ? ' all-read' : ''}" data-kind="${item.kind}" data-id="${item.id}" draggable="true" style="--depth:${depth}">
       ${folder ? `<button class="folder-toggle" title="${collapsedFolders.has(item.id) ? 'Expand' : 'Collapse'} folder" aria-label="${collapsedFolders.has(item.id) ? 'Expand' : 'Collapse'} ${escAttr(title)}" aria-expanded="${!collapsedFolders.has(item.id)}" onclick="toggleLibraryFolder('${item.id}', this)">${collapsedFolders.has(item.id) ? '▸' : '▾'}</button>` : ''}
-      <button class="library-select" title="${escAttr(title)}" aria-pressed="${activeFilter === filter}" onclick="setFilter('${filter}')"><span class="library-item-icon" ${folder ? '' : `style="color:${feedColor(item.id)}"`} aria-hidden="true">${libraryIcon(folder ? 'folder' : 'feed')}</span><span class="fs-name${item.active === false ? ' dead' : ''}">${highlightMatch(title, query)}</span>${failing ? `<span class="fs-error${item.active === false ? ' dead' : ''}" role="button" tabindex="0" aria-label="Sync status for ${escAttr(title)}" title="${escAttr(syncStatusText(item.id))}" onclick="event.stopPropagation();syncDotInfo('${item.id}')" onkeydown="if(event.key==='Enter'){event.stopPropagation();this.click()}"></span>` : ''}<span class="fs-count">${unread || ''}</span></button>
+      <button class="library-select" title="${escAttr(title)}" aria-pressed="${activeFilter === filter}" onclick="setFilter('${filter}')"><span class="library-item-icon" ${folder ? '' : `style="color:${feedColor(item.id)}"`} aria-hidden="true">${libraryIcon(folder ? 'folder' : 'feed')}</span><span class="fs-name${item.active === false ? ' dead' : ''}">${highlightMatch(title, query)}</span>${failing ? `<span class="fs-error${item.active === false ? ' dead' : ''}" role="button" tabindex="0" aria-label="Sync status for ${escAttr(title)}" title="${escAttr(syncStatusText(item.id))}" onclick="event.stopPropagation();syncDotInfo('${item.id}')" onkeydown="if(event.key==='Enter'){event.stopPropagation();this.click()}"></span>` : ''}${folder ? '' : `<span class="fs-count">${unread || ''}</span>`}</button>
       <button class="library-drag-handle" aria-label="Drag ${escAttr(title)}" title="Drag to move">⠿</button><button class="library-more" aria-label="Options for ${escAttr(title)}" onclick="openLibraryMenu(event,'${item.kind}','${item.id}')">⋮</button></div>` +
       (folder && (!collapsedFolders.has(item.id) || query) ? `<div class="library-children" data-parent="${item.id}">${branch(item.id, depth + 1)}</div>` : '');
   }).join('');
   const totalUnread = count(null);
   const expanded = !collapsedFolders.has('all') || !!query;
-  tree.innerHTML = `<div class="library-row library-root-drop ${activeFilter === 'all' ? 'active' : ''}" data-root="true">
+  tree.innerHTML = `<div class="library-row library-root-drop ${activeFilter === 'all' ? 'active' : ''}${totalUnread ? '' : ' all-read'}" data-root="true">
       <button class="folder-toggle" aria-label="${expanded ? 'Collapse' : 'Expand'} All Feeds" aria-expanded="${expanded}" onclick="toggleLibraryFolder('all', this)">${expanded ? '▾' : '▸'}</button>
       <button class="library-select" aria-pressed="${activeFilter === 'all'}" onclick="setFilter('all')">
         <span class="library-item-icon" aria-hidden="true">${libraryIcon('all')}</span>
-        <span class="fs-name">All Feeds</span><span class="fs-count">${totalUnread || ''}</span>
+        <span class="fs-name">All Feeds</span>
         <span class="root-drop-hint">Move here for no folder</span>
       </button>
     </div>` + (expanded ? `<div class="library-children">${branch(null, 1)}</div>` : '') +
