@@ -147,16 +147,23 @@ function libraryIcon(kind) {
   }[kind];
   return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
 }
-function closeLibraryMenu() { document.getElementById('library-menu').hidden = true; }
+function closeLibraryMenu() {
+  const menu = document.getElementById('library-menu');
+  if (menu.inert) return;
+  const restoreFocus = menu.contains(document.activeElement);
+  menu.inert = true;
+  if (restoreFocus) menu.trigger?.focus({ preventScroll: true });
+}
 function openLibraryMenu(event, kind, id) {
   event.preventDefault(); event.stopPropagation();
   const menu = document.getElementById('library-menu');
   menu.innerHTML = (kind === 'folder' ? `<button role="menuitem" onclick="closeLibraryMenu();showFeedForm('${id}')">Add feed here</button><button role="menuitem" onclick="editLibraryItem('folder',null,'edit','${id}')">New subfolder</button>` : '') + `<button role="menuitem" onclick="editLibraryItem('${kind}','${id}')">${kind === 'feed' ? 'Edit' : 'Rename'}</button><button role="menuitem" onclick="editLibraryItem('${kind}','${id}','move')">Move to folder…</button><button role="menuitem" onclick="removeLibraryItem('${kind}','${id}')">Delete</button>`;
-  menu.hidden = false;
+  menu.trigger = event.currentTarget.closest('.library-row').querySelector('.library-more');
   const rect = event.currentTarget.getBoundingClientRect();
   menu.style.left = Math.max(8, Math.min(event.clientX || rect.left, window.innerWidth - 240)) + 'px';
   menu.style.top = Math.max(8, Math.min(event.clientY || rect.bottom, window.innerHeight - menu.offsetHeight - 8)) + 'px';
-  menu.querySelector('button').focus();
+  menu.inert = false;
+  menu.querySelector('button').focus({ preventScroll: true });
 }
 function editLibraryItem(kind, id = null, mode = 'edit', parentId) {
   closeLibraryMenu();

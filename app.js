@@ -1010,11 +1010,16 @@ document.addEventListener('touchend', e => {
 // Tapping empty space in the mobile sidebar also closes it.
 sidebarEl?.addEventListener('click', e => {
   if (!window.matchMedia('(max-width: 800px)').matches) return;
-  if (e.target !== sidebarEl && e.target !== document.getElementById('library-tree')) return;
+  if (!document.getElementById('library-menu').inert) return;
+  if (!e.target.matches('#navigation-sidebar, #library-tree, .library-children, .sidebar-heading, .sidebar-footer')) return;
   closeFeedSidebar();
 });
 
 document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !document.getElementById('library-menu').inert) {
+    closeLibraryMenu();
+    return;
+  }
   if (e.key === 'Escape') { closeModal('settings-backdrop'); closeModal('add-feed-modal-backdrop'); closeModal('library-modal-backdrop'); closeLibraryMenu(); closeConfirmModal(); closeFeedPicker(); closeAuthModal(); closeFeedSidebar(); }
   if (e.key !== 'Tab') return;
   const popup = document.querySelector('.open > [role="dialog"]') || (document.body.classList.contains('sidebar-open') && window.matchMedia('(max-width: 800px)').matches ? document.getElementById('navigation-sidebar') : null);

@@ -65,6 +65,16 @@ try:
             row=page.locator('[data-id="feed-a"]')
             if mobile:
                 row.locator('.library-more').click()
+                page.locator('#library-menu-shade').tap(position={'x': 6, 'y': 6})
+                page.locator('#library-menu').wait_for(state='hidden')
+                assert page.locator('#navigation-sidebar').is_visible()
+                page.locator('#navigation-sidebar').tap(position={'x': 4, 'y': 100})
+                page.locator('#navigation-sidebar').wait_for(state='hidden')
+                page.locator('#mobile-library-btn').click()
+                row.locator('.library-more').click()
+                page.keyboard.press('Escape')
+                assert page.locator('#navigation-sidebar').is_visible()
+                row.locator('.library-more').click()
             else:
                 row.click(button='right')
             page.get_by_role('menuitem', name='Edit', exact=True).click()
