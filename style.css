@@ -298,11 +298,11 @@ main { max-width: 1160px; padding-left: 296px; }
 .library-more { display: flex; align-items: center; justify-content: center; font-size: 0; }
 .library-more::before {
   content: '';
-  width: 4px;
-  height: 4px;
+  width: 2px;
+  height: 2px;
   border-radius: 50%;
   background: currentColor;
-  box-shadow: 0 -6px currentColor, 0 6px currentColor;
+  box-shadow: 0 -4px currentColor, 0 4px currentColor;
 }
 .library-drag-handle { touch-action: none; cursor: grab; }
 .library-hint { padding: 6px; font-size: 10px; color: var(--text2); }
@@ -350,11 +350,12 @@ select { width: 100%; min-height: 44px; padding: 8px; color: var(--text); backgr
   .library-select { padding-right: 28px; }
   .library-more { position: absolute; right: 0; opacity: 0; }
   .library-row:hover .library-more, .library-row:focus-within .library-more { opacity: 1; }
+  .library-more:hover, .library-more:focus-visible { color: var(--text); }
 }
 @media (max-width: 800px) {
   .logo { gap: 6px; }
   #mobile-library-btn { margin-right: 4px; }
-  #mobile-library-btn svg { width: 22px; height: 22px; }
+  #mobile-library-btn svg { width: 16px; height: 16px; }
   #library-menu:not([inert]) + #library-menu-shade { display: block; position: fixed; inset: 0; z-index: 449; touch-action: none; }
   .logo-svg { width: 22px; height: 22px; }
   .header-inner { gap: 4px; }
@@ -373,16 +374,7 @@ select { width: 100%; min-height: 44px; padding: 8px; color: var(--text); backgr
   .library-root-drop .library-select { padding-right: 68px; }
   .library-children { margin-left: 12px; }
   .library-row[data-kind="feed"] { padding-left: 20px; }
-  .folder-toggle { width: 28px; min-width: 28px; height: 28px; min-height: 28px; font-size: 0; }
-  .folder-toggle::before {
-    content: '';
-    width: 9px;
-    height: 9px;
-    border-right: 2px solid currentColor;
-    border-bottom: 2px solid currentColor;
-    transform: translateX(-2px) rotate(-45deg);
-  }
-  .folder-toggle[aria-expanded="true"]::before { transform: translateY(-2px) rotate(45deg); }
+  .folder-toggle { width: 28px; min-width: 28px; height: 28px; min-height: 28px; }
   select { font-size: 16px; }
   #navigation-sidebar .feed-sidebar-search { font-size: 16px; min-height: 40px; padding-right: 42px; }
   .search-clear { width: 32px; height: 32px; right: 4px; }
