@@ -174,7 +174,7 @@ try:
             assert page.evaluate('window.__rpc[4].args.destination') is None
             assert page.evaluate('window.__rpc[4].args.before_id') == 'feed-b'
             page.locator('[data-id="folder-a"] .folder-toggle').click()
-            assert page.locator('[data-id="folder-b"]').count() == 0
+            page.locator('[data-id="folder-b"]').wait_for(state='detached')
             page.reload()
             page.wait_for_function("document.getElementById('library-tree').children.length > 0")
             page.evaluate(fixture)
